@@ -7,7 +7,7 @@ input_data := #load("input.txt", string)
 
 Grid :: struct
 {
-  data:   []bool,
+  data:   []string,
   height: int,
   width:  int,
   trees:  [dynamic][2]int,
@@ -15,9 +15,7 @@ Grid :: struct
 
 main :: proc()
 {
-  lines := strings.split_lines(input_data)
-
-  grid := load_tiles(lines)
+  grid := load_trees(input_data)
   fmt.printfln("loaded %dx%d grid with %d trees", grid.width, grid.height, len(grid.trees))
 
   square_count := count_squares(grid)
@@ -60,8 +58,10 @@ count_rotated_squares :: proc(grid: Grid) -> int
       if tree.x >= close_tree.x do continue
 
       distance := close_tree - tree
-      v3 := [2]int{tree.x - distance.y, tree.y + distance.x}
-      v4 := [2]int{close_tree.x - distance.y, close_tree.y + distance.x}
+      perp := [2]int{-distance.y, distance.x}
+
+      v3 := tree + perp
+      v4 := close_tree + perp
 
       if check_grid(grid, v3) && check_grid(grid, v4)
       {
@@ -80,15 +80,16 @@ check_grid :: proc(grid: Grid, pos: [2]int) -> bool
     return false
   }
 
-  return grid.data[pos.x + pos.y * grid.width]
+  return grid.data[pos.y][pos.x] == '#'
 }
 
-load_tiles :: proc(lines: []string, allocator := context.allocator) -> Grid
+load_trees :: proc(input_data: string, allocator := context.allocator) -> Grid
 {
-  height := len(lines)
-  width  := len(lines[0])
+  lines := strings.split_lines(strings.trim_right_space(input_data), allocator)
 
-  data  := make([]bool, height * width, allocator)
+  height := len(lines)
+  width := len(lines[0])
+
   trees := make([dynamic][2]int, allocator)
 
   for line, y in lines
@@ -97,11 +98,10 @@ load_tiles :: proc(lines: []string, allocator := context.allocator) -> Grid
     {
       if tile == '#'
       {
-        data[x + y * width] = true
         append(&trees, {x, y})
       }
     }
   }
 
-  return Grid{data, height, width, trees}
+  return Grid{lines, height, width, trees}
 }
