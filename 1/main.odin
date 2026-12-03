@@ -12,8 +12,7 @@ main :: proc()
 	m := make(map[int]int, len(lines))
 	for line in lines
 	{
-		num, ok := strconv.parse_int(line)
-		if !ok do continue
+		num := strconv.parse_int(line) or_continue
 		m[num] += 1
 	}
 
