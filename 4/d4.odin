@@ -5,39 +5,35 @@ import "core:strings"
 
 input_data := #load("input.txt", string)
 
-color_set :: bit_set['a' ..= 'z']{'r', 'o', 'y', 'g', 'b', 'v'}
-
 main :: proc()
 {
   lines := strings.split_lines(strings.trim_right_space(input_data))
-  total := 0
 
-  for l in lines
-  {
-    res := process(l)
-    assert(res > 0)
-    total += res
-  }
+  total := process(lines)
   fmt.println("total:", total)
 
   giant_line := strings.concatenate(lines)
-  giant_line_res := process(giant_line)
+  giant_line_res := process({giant_line})
   fmt.println("giant:", giant_line_res)
 }
 
-process :: proc(str: string) -> int
+process :: proc(data: []string) -> int
 {
-  uniq := count_unique_colors(str)
+  total := 0
 
-  if uniq == 0 || uniq == 1 do return 1
-
-  for stride := uniq; stride <= len(str); stride += 1
+  for str in data
   {
-    result := align(str, stride)
-    if result do return stride
+    for stride := 1; stride <= len(str); stride += 1
+    {
+      if align(str, stride)
+      {
+        total += stride
+        break
+      }
+    }
   }
 
-  return -1
+  return total
 }
 
 align :: proc(str: string, stride: int) -> bool
@@ -62,15 +58,4 @@ align :: proc(str: string, stride: int) -> bool
   }
 
   return true
-}
-
-count_unique_colors :: proc(str: string) -> int
-{
-  seen: bit_set['a' ..= 'z']
-  for char in str
-  {
-    if char == '?' do continue
-    seen += {char}
-  }
-  return card(seen & color_set)
 }
