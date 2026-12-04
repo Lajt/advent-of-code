@@ -21,45 +21,47 @@ main :: proc()
   fmt.println("total:", total)
 
   giant_line := strings.concatenate(lines)
-  giant_line_res := process(giant_line, 6666)
+  giant_line_res := process(giant_line)
   fmt.println("giant:", giant_line_res)
 }
 
-process :: proc(str: string, stride_limit := 10) -> int
+process :: proc(str: string) -> int
 {
   uniq := count_unique_colors(str)
 
   if uniq == 0 || uniq == 1 do return 1
 
-  for stride := uniq ; stride < stride_limit; stride += 1
+  for stride := uniq; stride <= len(str); stride += 1
   {
     result := align(str, stride)
-    if result > 0 do return result
+    if result do return stride
   }
 
   return -1
 }
 
-align :: proc(str: string, stride: int) -> int
+align :: proc(str: string, stride: int) -> bool
 {
   verifier := make([]rune, stride)
   defer delete(verifier)
 
   for char, idx in str
   {
+    if char == '?' do continue
+
     verifier_idx := idx % stride
-    if verifier[verifier_idx] == 0 && char != '?'
+
+    if verifier[verifier_idx] == 0
     {
       verifier[verifier_idx] = char
     }
     else if verifier[verifier_idx] != char
     {
-      if char == '?' do continue
-      return -1
+      return false
     }
   }
 
-  return stride
+  return true
 }
 
 count_unique_colors :: proc(str: string) -> int
