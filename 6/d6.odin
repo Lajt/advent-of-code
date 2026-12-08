@@ -37,14 +37,24 @@ main :: proc()
   q: queue.Queue(int)
   queue.init(&q)
 
+  border_size := 0
+
   for &light, idx in lights
   {
-    if light.count < 4
+    if idx > 0 && light.count == 0
+    {
+      fmt.println("light size=", idx - 1)
+      break
+    }
+    if light.count == 2 || light.count == 3
     {
       light.visited = true
       queue.enqueue(&q, idx)
+      border_size += 1
     }
   }
+
+  fmt.println("border size=", border_size)
 
   last_id := -1
 

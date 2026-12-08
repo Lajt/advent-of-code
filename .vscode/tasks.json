@@ -1,0 +1,18 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "odin: build from odin.run (debug)",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "command": "$dir = (Get-Content -Raw 'odin.run' -ErrorAction Stop).Trim(); if (-not $dir) { throw 'odin.run is empty' }; New-Item -ItemType Directory -Force '.build' -ErrorAction Stop | Out-Null; odin build $dir -debug -o:none -out:'.build\\aoc.exe'; exit $LASTEXITCODE",
+      "problemMatcher": "$odin",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    }
+  ]
+}

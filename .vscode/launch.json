@@ -1,0 +1,16 @@
+{
+  "version": "2.0.0",
+  "configurations": [
+    {
+      "name": "Debug from odin.run (CodeLLDB)",
+      "type": "lldb",
+      "request": "launch",
+      "preLaunchTask": "odin: build from odin.run (debug)",
+      "program": "${workspaceFolder}/.build/aoc.exe",
+      "cwd": "${workspaceFolder}",
+      "initCommands": [
+        "command script import C:/Users/Lajt/scoop/apps/odin-nightly/current/base/runtime/odin_debugger.py"
+      ]
+    }
+  ]
+}
